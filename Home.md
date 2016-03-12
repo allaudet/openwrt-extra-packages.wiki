@@ -1,0 +1,58 @@
+# OpenWrt Extra Packages
+## Kernel cfg80211
+_compat-wireless_ drivers used on the openwrt main package doesn't implements all the _cfg80211_ calls needed by some wireless kernel modules, and if you try to compile and use one of those moduels u came out with somethng like this:
+```{r, engine='bash', count_lines}
+root@OpenWrt / # insmod 8188eu
+[   39.096854] 8188eu: Unknown symbol cfg80211_inform_bss_width_frame (err 0)
+[   39.105429] 8188eu: Unknown symbol wiphy_new (err 0)
+[   39.112499] 8188eu: Unknown symbol cfg80211_del_sta (err 0)
+failed to insert /lib/modules/3.18.27/8188eu.ko
+root@OpenWrt / #
+```
+To overcome this problem, I've decide to compile the kernel ones using the code found in this repository.
+
+And after compiling the the kernel cfg80211 module, the hostapd package have to be modified in order to enable the nl80211 support.
+```diff
+diff --git a/package/network/services/hostapd/Makefile b/package/network/services/hostapd/Makefile
+index 8e706dc..120f2b5 100644
+--- a/package/network/services/hostapd/Makefile
++++ b/package/network/services/hostapd/Makefile
+@@ -26,7 +26,7 @@ PKG_BUILD_PARALLEL:=1
+ PKG_CONFIG_DEPENDS:= \
+        CONFIG_WPA_SUPPLICANT_NO_TIMESTAMP_CHECK \
+        CONFIG_PACKAGE_kmod-ath9k \
+-       CONFIG_PACKAGE_kmod-cfg80211 \
++       CONFIG_PACKAGE_kmod-kernel-wireless \
+        CONFIG_PACKAGE_hostapd \
+        CONFIG_PACKAGE_hostapd-mini \
+        CONFIG_PACKAGE_kmod-hostap \
+@@ -64,8 +64,8 @@ ifneq ($(CONFIG_DRIVER_11N_SUPPORT),)
+ endif
+ 
+ DRIVER_MAKEOPTS= \
+-       CONFIG_ACS=$(CONFIG_PACKAGE_kmod-cfg80211) \
+-       CONFIG_DRIVER_NL80211=$(CONFIG_PACKAGE_kmod-cfg80211) \
++       CONFIG_ACS=$(CONFIG_PACKAGE_kmod-kernel-wireless) \
++       CONFIG_DRIVER_NL80211=$(CONFIG_PACKAGE_kmod-kernel-wireless) \
+        CONFIG_DRIVER_HOSTAP=$(CONFIG_PACKAGE_kmod-hostap) \
+        CONFIG_IEEE80211N=$(HOSTAPD_IEEE80211N) \
+        CONFIG_DRIVER_WEXT=$(CONFIG_DRIVER_WEXT_SUPPORT) \
+@@ -100,7 +100,7 @@ ifdef CONFIG_USE_GLIBC
+   TARGET_LDFLAGS_C += -lrt
+ endif
+ 
+-DRV_DEPENDS:=+PACKAGE_kmod-cfg80211:libnl-tiny
++DRV_DEPENDS:=+PACKAGE_kmod-kernel-wireless:libnl-tiny
+ 
+ define Package/hostapd/Default
+   SECTION:=net
+@@ -304,7 +304,7 @@ ifeq ($(findstring supplicant,$(BUILD_VARIANT)),)
+   TARGET_LDFLAGS += -lubox -lubus
+ endif
+ 
+-ifdef CONFIG_PACKAGE_kmod-cfg80211
++ifdef CONFIG_PACKAGE_kmod-kernel-wireless
+   TARGET_LDFLAGS += -lm -lnl-tiny
+ endif
+```
+Finally we can compile the wireless driver module.
