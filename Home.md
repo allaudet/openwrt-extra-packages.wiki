@@ -100,4 +100,4 @@ hostapd -P /var/run/hostapd-wlan0.pid -B /var/run/hostapd-wlan0.conf
 ### Configuration Issues
 The fist issue we find is that restarting the network disables the wlan0 interface created by the driver.
 
-
+And the responsible of that is: `/lib/netifd/wireless/mac80211.sh`, which at some point makes some call that turn off the wlan0 interface and can't turn it on again.
