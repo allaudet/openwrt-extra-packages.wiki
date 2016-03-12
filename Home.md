@@ -56,3 +56,48 @@ index 8e706dc..120f2b5 100644
  endif
 ```
 Finally we can compile the wireless driver module.
+
+### AP configuration
+```bash
+ifconfig wlan0 10.5.5.1 netmask 255.255.255.0 broadcast 10.5.5.255
+```
+```bash
+vim /var/run/hostapd-wlan0.conf
+```
+```
+driver=nl80211
+logger_syslog=127
+logger_syslog_level=2
+logger_stdout=127
+logger_stdout_level=2
+hw_mode=g
+channel=11
+
+ieee80211n=1
+ht_coex=0
+ht_capab=[SHORT-GI-20][SHORT-GI-40]
+
+interface=wlan0
+ctrl_interface=/var/run/hostapd
+disassoc_low_ack=1
+preamble=1
+wmm_enabled=1
+ignore_broadcast_ssid=0
+uapsd_advertisement_enabled=1
+wpa_passphrase=abwi-rdr
+auth_algs=1
+wpa=2
+wpa_pairwise=CCMP
+ssid=VUEnnnnn
+wpa_key_mgmt=WPA-PSK
+okc=0
+disable_pmksa_caching=1
+bssid=00:0f:60:03:be:ee
+```
+```bash
+hostapd -P /var/run/hostapd-wlan0.pid -B /var/run/hostapd-wlan0.conf
+```
+### Configuration Issues
+The fist issue we find is that restarting the network disables the wlan0 interface created by the driver.
+
+
