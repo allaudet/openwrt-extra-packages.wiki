@@ -104,6 +104,7 @@ And the responsible of that is: `/lib/netifd/wireless/mac80211.sh`, which at som
 
 ## Disable Driver Debug
 
+This fails:
 ```diff
 diff --git a/kernel/net/rtl871x/src/include/autoconf.h b/kernel/net/rtl871x/src/include/autoconf.h
 index 91f3eec..3ffd89a 100644
