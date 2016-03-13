@@ -101,3 +101,31 @@ hostapd -P /var/run/hostapd-wlan0.pid -B /var/run/hostapd-wlan0.conf
 The fist issue we find is that restarting the network disables the wlan0 interface created by the driver.
 
 And the responsible of that is: `/lib/netifd/wireless/mac80211.sh`, which at some point makes some call that turn off the wlan0 interface and can't turn it on again.
+
+## Disable Driver Debug
+
+```diff
+diff --git a/kernel/net/rtl871x/src/include/autoconf.h b/kernel/net/rtl871x/src/include/autoconf.h
+index 91f3eec..3ffd89a 100644
+--- a/kernel/net/rtl871x/src/include/autoconf.h
++++ b/kernel/net/rtl871x/src/include/autoconf.h
+@@ -382,14 +382,14 @@
+  */
+ #define DBG    1
+ 
+-#define CONFIG_DEBUG /* DBG_871X, etc... */
++//#define CONFIG_DEBUG /* DBG_871X, etc... */
+ //#define CONFIG_DEBUG_RTL871X /* RT_TRACE, RT_PRINT_DATA, _func_enter_, _func_exit_ */
+ 
+-#define CONFIG_PROC_DEBUG
++//#define CONFIG_PROC_DEBUG
+ 
+-#define DBG_CONFIG_ERROR_DETECT
++//#define DBG_CONFIG_ERROR_DETECT
+ //#define DBG_CONFIG_ERROR_DETECT_INT
+-#define DBG_CONFIG_ERROR_RESET
++//#define DBG_CONFIG_ERROR_RESET
+ 
+ //#define DBG_IO
+ //#define DBG_DELAY_OS
+```
